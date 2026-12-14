@@ -1,0 +1,12 @@
+# Present so npm does not fall back to .gitignore, which ignores dist/.
+# prepare emits dist/, and that output must be packed. Do not ignore dist.
+node_modules
+coverage
+.cursor
+*.tsbuildinfo
+src
+tsconfig.json
+tsconfig.build.json
+tsconfig.node.json
+eslint.config.js
+vitest.config.ts

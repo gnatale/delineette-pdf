@@ -1,0 +1,51 @@
+---
+description: Require brief JSDoc on every new function; note edge cases and choices
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# Function descriptions
+
+Add a **short JSDoc** (one to three sentences) on every **new** function you introduce: exported APIs and module-local helpers that encode non-trivial rules.
+
+The description must state **what** the function does and **any behavior that is not obvious from the name**:
+
+- Validation failures, clamp vs throw vs `{ ok: false }`
+- Coordinate conventions (PDF user space vs view space, which axis is flipped)
+- Edge cases (empty input, non-quarter-turn degrees, no-op when unchanged)
+- Deliberate math choices (positive modulo, rotation composition)
+
+**Do not** point readers at design docs: no section numbers (`§10`), no `docs/…` citations. Say the rule in plain language in the JSDoc itself (or rely on the doc for the full spec). Same rule for JSDoc on exported types when you add or edit it next to a function API.
+
+Skip JSDoc only for anonymous callbacks and one-liners with no domain meaning (e.g. `(x) => x + 1` in a `map`).
+
+Model: `pdfPointToView` in `viewSpace.ts`, `normalizeQuarterTurn` in `rotation.ts`.
+
+```typescript
+// ❌ BAD — no doc on a coordinate conversion
+export function pdfPointToView(
+  geometry: PageGeometry,
+  point: PdfPoint,
+  rotation: QuarterTurn,
+): ViewPoint {
+
+// ❌ BAD — outsources meaning to a design doc
+/** Maps a PDF point into view space (§4). See COORDINATES.md. */
+export function pdfPointToView(...): ViewPoint {
+
+// ✅ GOOD — purpose plus the axis convention
+/** Maps a point from PDF user space (origin bottom left, y up) into view
+ * space for `rotation` (origin top left, y down). */
+export function pdfPointToView(
+  geometry: PageGeometry,
+  point: PdfPoint,
+  rotation: QuarterTurn,
+): ViewPoint {
+
+// ✅ GOOD — purpose plus wrap and failure mode
+/** Folds `degrees` into 0, 90, 180, or 270. Negative angles wrap to a
+ * positive quarter turn. Throws when the value is not a multiple of 90°. */
+export function normalizeQuarterTurn(degrees: number): QuarterTurn {
+```
+
+Inline comments still follow `code-comments.mdc` (constraints the reader cannot infer from JSDoc or names).

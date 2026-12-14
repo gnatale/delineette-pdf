@@ -1,0 +1,30 @@
+---
+description: Inline comments for non-obvious constraints in src
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# Inline comments
+
+Function JSDoc → `function-descriptions.mdc`.
+
+Add a short **inline** or block comment when the code is correct for a reason the next reader would not see from names or JSDoc:
+
+- Pointer capture so drag continues when the pointer leaves the element
+- Resetting a zoom anchor so the next zoom must set it again
+- Ctrl/Cmd wheel vs plain scroll (trackpad pinch sets `ctrlKey`)
+- Generation counters so stale async results cannot overwrite newer state
+
+Comment the **constraint**, not the statement. Do not comment straightforward assignments or early returns.
+
+Keep comments next to the line they explain. Inline comments: a few lines at most. Longer block comments are rare; the `PageCanvas` render-cancellation note is an upper bound for complex async or lifecycle behavior.
+
+```typescript
+// ❌ BAD — restates the code
+el.scrollLeft = next.scrollLeft;
+
+// ✅ GOOD — explains why
+/* capture the pointer so we can move the page without losing it
+ * when the pointer leaves the element */
+el.setPointerCapture(event.pointerId);
+```
