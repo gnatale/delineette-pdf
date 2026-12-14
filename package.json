@@ -1,6 +1,6 @@
 {
   "name": "@delineette/pdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "PDF loading, page rendering, and view-space geometry.",
   "license": "MIT",
   "type": "module",

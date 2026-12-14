@@ -18,13 +18,25 @@ export class LoadPdfError extends Error {
   }
 }
 
-// Root URL for pdf.js cmaps, standard fonts, and wasm decoders (copied to
-// pdfjs/ by Vite). import.meta.env.BASE_URL matches Vite’s `base` option
-// (e.g. subpath deploys). The cast is erased so Vite still sees that
-// expression and can replace it; this file does not depend on vite/client.
-const PDFJS_ASSET_BASE = `${
-  (import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL
-}pdfjs`;
+/**
+ * Root for pdf.js cmaps, standard fonts, and wasm. Vite replaces
+ * `import.meta.env.BASE_URL` from the app `base` (including a subpath).
+ * The assertion is erased in the build, so that expression stays for Vite.
+ * Outside Vite, `import.meta.env` is missing and this returns `/pdfjs`.
+ */
+function pdfjsAssetBase(): string {
+  try {
+    const baseUrl = (
+      import.meta as ImportMeta & { env: { BASE_URL: string } }
+    ).env.BASE_URL;
+    if (typeof baseUrl === "string") {
+      return `${baseUrl}pdfjs`;
+    }
+  } catch {
+    // Node leaves `import.meta.env` unset. `/` is Vite's default base.
+  }
+  return "/pdfjs";
+}
 
 // instanceof misses errors rebuilt across the pdf.js worker boundary, and
 // errors from a second bundled copy of pdfjs-dist (different constructor).
@@ -43,14 +55,15 @@ function isPasswordException(error: unknown): boolean {
 function documentLoadOptions(data: ArrayBuffer | Uint8Array) {
   const copy =
     data instanceof Uint8Array ? data.slice() : new Uint8Array(data).slice();
+  const assetBase = pdfjsAssetBase();
   return {
     data: copy,
-    cMapUrl: `${PDFJS_ASSET_BASE}/cmaps/`,
+    cMapUrl: `${assetBase}/cmaps/`,
     cMapPacked: true,
-    standardFontDataUrl: `${PDFJS_ASSET_BASE}/standard_fonts/`,
+    standardFontDataUrl: `${assetBase}/standard_fonts/`,
     // Trailing slash required. pdf.js fetches jbig2.wasm from here to decode
     // CCITT fax and JBIG2 images (the text layer of many scanned PDFs).
-    wasmUrl: `${PDFJS_ASSET_BASE}/wasm/`,
+    wasmUrl: `${assetBase}/wasm/`,
   };
 }
 
