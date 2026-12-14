@@ -41,7 +41,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["vitest.config.ts"],
+    files: ["vitest.config.ts", "src/vite.ts"],
     languageOptions: {
       globals: globals.node,
     },
